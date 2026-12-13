@@ -30,3 +30,12 @@ Run `npm run check && npm run typecheck && npm test && npm run demo`; CI uses No
 [DecisionPacks](https://github.com/gbesse/decisionpacks), [Question Forge](https://github.com/gbesse/question-forge), and [jev-codebook](https://github.com/gbesse/jev-codebook).
 
 Independent project; not affiliated with TypeSafe AI. [API docs](https://docs.typesafe.ai/api) · [model notes](https://docs.typesafe.ai/model-jaggedness/jev-1.13/)
+
+
+## Mise à jour / Update / Actualización
+
+Le contrôle indexe les liens acceptés une seule fois par clause et artefact.
+
+Index accepted clause and artifact pairs once when checking regressions.
+
+Indexar una sola vez los pares aceptados de cláusula y artefacto al revisar regresiones.

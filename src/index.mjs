@@ -7,5 +7,15 @@ export function retrieve(clause,artifacts,limit=5,hints={}){return artifacts.map
 export function questions(artifact){return artifact.kind==='test'?[{id:'implements',statement:'Does this artifact implement the clause?'},{id:'verifies',statement:'Does this test verify the clause?'}]:[{id:'implements',statement:'Does this artifact implement the clause?'}]}
 export function matrix(clauses,artifacts,matches,threshold=.5){const accepted=matches.filter(x=>x.probability>=threshold);const covered=new Set(accepted.map(x=>x.clauseId)),used=new Set(accepted.map(x=>x.artifactId));return{cells:matches,coverage:covered.size/clauses.length,uncovered:clauses.filter(x=>!covered.has(x.id)).map(x=>x.id),orphans:artifacts.filter(x=>!used.has(x.id)).map(x=>x.id)}}
 export function impact(previous,{clauses=[],artifacts=[]}){const changed=new Set([...clauses.map(x=>x.id),...artifacts.map(x=>x.id)]);return previous.cells.filter(x=>changed.has(x.clauseId)||changed.has(x.artifactId))}
-export function check(previous,current){return{ok:current.coverage>=previous.coverage&&!previous.cells.some(p=>p.probability>=.5&&!current.cells.some(c=>c.clauseId===p.clauseId&&c.artifactId===p.artifactId&&c.probability>=.5)),coverageDropped:current.coverage<previous.coverage}}
+export function check(previous,current) {
+ const accepted = new Map();
+ for (const cell of current.cells) {
+  if (!(cell.probability >= .5)) continue;
+  if (!accepted.has(cell.clauseId)) accepted.set(cell.clauseId,new Set());
+  accepted.get(cell.clauseId).add(cell.artifactId);
+ }
+ const missing = previous.cells.some(cell => cell.probability >= .5 &&
+   !accepted.get(cell.clauseId)?.has(cell.artifactId));
+ return {ok:current.coverage >= previous.coverage && !missing,coverageDropped:current.coverage < previous.coverage};
+}
 export function htmlReport(data){return`<!doctype html><meta charset=utf-8><title>Trace matrix</title><style>body{font:16px system-ui;max-width:80rem;margin:auto}</style><h1>Trace matrix</h1><pre>${JSON.stringify(data,null,2).replaceAll('&','&amp;').replaceAll('<','&lt;')}</pre>`}
